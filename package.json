@@ -1,0 +1,30 @@
+{
+  "name": "@nuxt-layers-test/development-tools",
+  "version": "0.1.0",
+  "description": "Shared engineering verification tools for Nuxt Layers",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nuxt-layers-test/development-tools.git"
+  },
+  "bin": {
+    "development-tools": "./bin/development-tools.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "CONTRACT.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "packageManager": "pnpm@12.25.1",
+  "engines": {
+    "node": ">=22",
+    "pnpm": "12.25.1"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "pnpm test"
+  }
+}

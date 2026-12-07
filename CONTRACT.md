@@ -1,0 +1,40 @@
+# Development Tools contract
+
+Development-only Node.js CLI. No application capability, Nuxt contribution, persistent service, external data store or runtime dependency. Git must be available on PATH. Supports Node 22 and later; the canonical development toolchain is selected by the application test template. No programmatic module exports are promised.
+
+## Install
+
+After owner acceptance, install as a development dependency:
+
+`pnpm add -D github:nuxt-layers-test/development-tools#master`
+
+Commit the generated lockfile. During candidate verification only, use the exact proposed commit. Verify the packaged CLI with the selected Node and pnpm; no build or lifecycle installation script is required.
+
+## Commands
+
+| Command (prefix development-tools) | Behaviour |
+|---|---|
+| architecture layout | Inspect tracked paths in the current Git repository for parallel Nuxt src/ trees; nonzero for review required. |
+| architecture check [manifest] [--json] | Layout then strict composition; default scripts/architecture-composition.json; table by default. |
+| architecture report [manifest] [--json] | Layout then reporting-only composition; layout and malformed input still fail. |
+| architecture composition manifest [--report] [--table] | Detailed JSON by default; table optionally; strict nonzero for incomplete or over-ceiling selection. |
+| architecture inventory marker | Literal discovery in tracked source paths, not proof of ownership. |
+| architecture upgrade baseline candidate | Commit comparison: dependency-value-only changes with changed lockfile, no other files. |
+| toolchain sync [--check or --apply] [--installed] [--root PATH] [--profile PROFILE] | Fetch canonical accepted master revision and baseline; read-only check by default; explicit apply updates applicable declarations and snapshot only. |
+| toolchain verify [--root PATH] | Offline check of applicable recorded versions, current Node/pnpm and installed dependency resolution; not online canonical freshness. |
+
+Composition manifest is a tracked JSON file with groups containing name, complete (boolean) and entries (nonempty array of objects with path, optional one-based inclusive range or unique literal match). Count nonblank physical lines; count shared declarations in each applicable group. Reject missing, overlapping, invalid or untracked selections. An example:
+
+```json
+{"groups":[{"name":"sample","complete":false,"entries":[{"path":"host.ts"}]}]}
+```
+
+The ceiling is 50 for applicable compositions under ADR-0012. A complete selection is an owner-reviewed assertion, not discovered automatically; record attribution and justified exclusions in the owning acceptance evidence. No artificial composition for a stateless library. Table counts below, at, above and incomplete separately. JSON retains per-file evidence. The CLI reports 0 for successful applicable checks (or a valid reporting-only composition), 1 for failed checks or invalid input. Reports are not acceptance.
+
+Upgrade checks compare committed trees only; run on an isolated consumer dependency update with lockfile regeneration. No proof of resolved provider identity, public compatibility, security, migration or runtime behaviour. Perform independent acceptance separately.
+
+Toolchain sync obtains the baseline from accepted application-test-template master at an immutable Git revision. Canonical version selection remains with that repository. Supported profiles: nuxt-host, nuxt-layer-development, typescript. Apply only with explicit authorisation; never installs, regenerates lockfiles, commits, pushes or merges. Local verification supports existing complete applicable toolchain.json or toolchain-baseline.json records; incomplete records fail. Corepack CLI version is verified separately. Network failure or invalid baseline fails closed.
+
+## Boundaries
+
+Consumer repositories retain their own reviewed manifests, policy decisions, provider and operational acceptance tests. This package cannot certify encapsulation, dependency acyclicity, full source attribution, operational completeness or production readiness by itself. No credentials or runtime data are needed. No GUI or capability manifest is applicable to this engineering tool.
