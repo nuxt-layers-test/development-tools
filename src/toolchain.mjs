@@ -4,10 +4,11 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { createRequire } from 'node:module'
 import { isDeepStrictEqual } from 'node:util'
+import { fileURLToPath } from 'node:url'
 
-const repository = 'nuxt-layers-test/application-test-template'
-const baselinePath = 'toolchain.json'
-const shaPattern = /^[0-9a-f]{40}$/
+const repository = 'nuxt-layers-test/development-tools'
+const baselinePath = 'toolchain-catalogue.json'
+const shaPattern = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/
 const stableVersion = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
 const framework = ['nuxt', 'vue', 'vue-router']
 const coreDev = ['@types/node', 'typescript', 'vue-tsc']
@@ -204,7 +205,7 @@ export async function synchronise(args) {
   assert.ok(!(apply && installed), 'Install and verify separately after applying declarations')
   const manifestPath = join(root, 'package.json')
   const manifest = readJson(manifestPath)
-  assert.notEqual(manifest.name, 'application-test-template', 'Canonical source is maintained directly; choose a consumer with --root')
+  assert.notEqual(manifest.name, '@nuxt-layers-test/development-tools', 'Canonical source is maintained directly; choose a consumer with --root')
   const nodePath = join(root, '.node-version')
   const snapshotPath = join(root, 'toolchain.json')
   const legacyPath = join(root, 'toolchain-baseline.json')
@@ -235,8 +236,10 @@ export async function synchronise(args) {
 
 /** Offline verification of a repository's existing applicable version snapshot. */
 export function verifyLocal(args, cwd = process.cwd()) {
-  assert.ok(args.length === 0 || args.length === 2 && args[0] === '--root' && args[1] && !args[1].startsWith('--'), 'Usage: toolchain verify [--root PATH]')
-  const root = resolve(args[1] ?? cwd)
+  const useCatalogue = args.includes('--catalogue')
+  const rest = args.filter(arg => arg !== '--catalogue')
+  assert.ok(args.length - rest.length <= 1 && (rest.length === 0 || rest.length === 2 && rest[0] === '--root' && rest[1] && !rest[1].startsWith('--')), 'Usage: toolchain verify [--root PATH] [--catalogue]')
+  const root = resolve(rest[1] ?? cwd)
   const manifest = readJson(join(root, 'package.json'))
   const paths = ['toolchain.json', 'toolchain-baseline.json'].map(name => join(root, name)).filter(existsSync)
   assert.equal(paths.length, 1, 'Exactly one local toolchain record is required')
@@ -275,7 +278,33 @@ export function verifyLocal(args, cwd = process.cwd()) {
     if (manifest.devDependencies?.[name] !== undefined) assert.ok(Object.hasOwn(record.devDependencies, name), 'Unrecorded development tool: ' + name)
   }
   assert.equal(process.env.npm_config_user_agent?.split(' ')[0], 'pnpm/' + record.pnpm, 'Run using the baseline pnpm version')
+  if (useCatalogue) {
+    const baseline = bundledCatalogue()
+    const plan = planSync({baseline, revision:'0'.repeat(40), manifest, record, nodeVersion:record.node, profile, legacy:paths[0].endsWith('toolchain-baseline.json')})
+    assert.ok(isDeepStrictEqual(plan.manifest, manifest), 'Declarations differ from packaged catalogue')
+    for (const key of ['node','corepack','pnpm','dependencies','devDependencies','frameworkManaged']) assert.ok(isDeepStrictEqual(plan.record[key], record[key]), 'Snapshot differs from packaged catalogue: ' + key)
+    console.log('PASS: selected values match the packaged catalogue; accepted-master freshness is checked separately.')
+  }
   verifyInstalled(root, {record, profile})
   console.log('PASS: local toolchain declarations and installed versions; canonical drift is a separate online check.')
+  return 0
+}
+
+export function bundledCatalogue() {
+  return validateBaseline(readJson(fileURLToPath(new URL('../toolchain-catalogue.json', import.meta.url))))
+}
+export function catalogueCommand(args) {
+  assert.ok(args.length === 0 || args.length === 1 && args[0] === '--check', 'Usage: toolchain catalogue [--check]')
+  const baseline = bundledCatalogue()
+  if (!args.length) { console.log(JSON.stringify(baseline,null,2)); return 0 }
+  const root = fileURLToPath(new URL('../', import.meta.url))
+  const manifest = readJson(join(root,'package.json'))
+  const snapshot = readJson(join(root,'toolchain.json'))
+  for (const name of ['node','corepack','pnpm']) assert.equal(snapshot[name],baseline[name],name+' bootstrap drift')
+  assert.equal(readFileSync(join(root,'.node-version'),'utf8').trim(),baseline.node)
+  assert.equal(manifest.packageManager,'pnpm@'+baseline.pnpm)
+  assert.equal(manifest.engines.pnpm,baseline.pnpm)
+  assert.equal(process.versions.node,baseline.node,'Active canonical Node')
+  console.log('PASS: canonical catalogue and tooling bootstrap declarations')
   return 0
 }

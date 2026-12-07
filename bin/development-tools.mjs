@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 import { main as architecture } from '../src/architecture.mjs'
-import { synchronise, verifyLocal } from '../src/toolchain.mjs'
+import { synchronise, verifyLocal, catalogueCommand } from '../src/toolchain.mjs'
+import { packageCommand } from '../src/packages.mjs'
+import { dependencyCommand } from '../src/dependencies.mjs'
 
 const help = [
   'development-tools architecture check|report [manifest] [--json]',
@@ -9,7 +11,10 @@ const help = [
   'development-tools architecture inventory <literal-marker>',
   'development-tools architecture upgrade <baseline> <candidate>',
   'development-tools toolchain sync [--check|--apply] [--installed] [--root PATH] [--profile PROFILE]',
-  'development-tools toolchain verify [--root PATH]',
+  'development-tools toolchain verify [--root PATH] [--catalogue]',
+  'development-tools toolchain catalogue [--check]',
+  'development-tools package check [--inventory npm-pack.json]',
+  'development-tools dependencies check graph.json',
 ].join('\n')
 async function run([area, command, ...args]) {
   if (area === '--help' || area === 'help' || area === undefined) { console.log(help); return 0 }
@@ -26,6 +31,9 @@ async function run([area, command, ...args]) {
   }
   if (area === 'toolchain' && command === 'sync') return synchronise(args)
   if (area === 'toolchain' && command === 'verify') return verifyLocal(args)
+  if (area === 'toolchain' && command === 'catalogue') return catalogueCommand(args)
+  if (area === 'package' && command === 'check') return packageCommand(args)
+  if (area === 'dependencies' && command === 'check') return dependencyCommand(args)
   throw Error('Unknown command\n' + help)
 }
 try { process.exitCode = await run(process.argv.slice(2)) }
