@@ -18,12 +18,18 @@ jobs:
         with:
           node-version-file: .node-version
           package-manager-cache: false
+      - name: Read bootstrap Corepack version
+        run: echo "COREPACK_VERSION=$(node -p \"require('./toolchain-catalogue.json').corepack\")" >> "$GITHUB_ENV"
       - name: Verify package manager
-        run: npm exec --yes --package=corepack@0.36.0 -- corepack pnpm --version
+        run: npm exec --yes --package=corepack@$COREPACK_VERSION -- corepack pnpm --version
       - name: Install dependencies
-        run: npm exec --yes --package=corepack@0.36.0 -- corepack pnpm install --frozen-lockfile
+        run: npm exec --yes --package=corepack@$COREPACK_VERSION -- corepack pnpm install --frozen-lockfile
       - name: Run verifier tests
-        run: npm exec --yes --package=corepack@0.36.0 -- corepack pnpm check
+        run: npm exec --yes --package=corepack@$COREPACK_VERSION -- corepack pnpm check
+      - name: Verify packed public entries
+        run: |
+          npm pack --dry-run --json --ignore-scripts > "$RUNNER_TEMP/package-inventory.json"
+          node bin/development-tools.mjs package check --inventory "$RUNNER_TEMP/package-inventory.json"
       - name: Verify packed consumer
         shell: bash
         run: |
@@ -39,3 +45,6 @@ jobs:
           printf '%s\n' '{"groups":[{"name":"packed-consumer","complete":true,"entries":[{"path":"host.mjs"}]}]}' > scripts/architecture-composition.json
           git add host.mjs scripts/architecture-composition.json package.json
           ./node_modules/.bin/development-tools architecture check
+          ./node_modules/.bin/development-tools toolchain catalogue
+          node --input-type=module -e "import { assertNoDisclosure } from '@nuxt-layers-test/development-tools/http'; assertNoDisclosure('safe',['secret'])"
+          node --input-type=module -e "import { dependencyGraph } from '@nuxt-layers-test/development-tools/dependencies'; if(dependencyGraph({packages:[{name:'sample'}]}).status!=='pass-declared-graph-only') process.exit(1)"

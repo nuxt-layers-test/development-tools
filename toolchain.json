@@ -6,10 +6,5 @@
   "dependencies": {},
   "devDependencies": {},
   "frameworkManaged": {},
-  "profile": "typescript",
-  "source": {
-    "repository": "nuxt-layers-test/application-test-template",
-    "revision": "4cece0b37d1e11a4bb672d09cd51cdcc9da0e1f5",
-    "path": "toolchain.json"
-  }
+  "profile": "typescript"
 }
