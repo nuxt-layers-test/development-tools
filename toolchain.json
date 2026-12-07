@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "node": "26.14.0",
+  "corepack": "0.36.0",
+  "pnpm": "12.25.1",
+  "dependencies": {},
+  "devDependencies": {},
+  "frameworkManaged": {},
+  "profile": "typescript",
+  "source": {
+    "repository": "nuxt-layers-test/application-test-template",
+    "revision": "4cece0b37d1e11a4bb672d09cd51cdcc9da0e1f5",
+    "path": "toolchain.json"
+  }
+}
