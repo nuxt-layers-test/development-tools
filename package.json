@@ -13,11 +13,12 @@
   },
   "files": [
     "bin",
-    "src",
+    "server",
     "CONTRACT.md",
     "README.md",
     "LICENSE",
-    "toolchain-catalogue.json"
+    "toolchain-catalogue.json",
+    "CHANGELOG.md"
   ],
   "packageManager": "pnpm@12.25.1",
   "engines": {
@@ -29,10 +30,10 @@
     "check": "node bin/development-tools.mjs toolchain catalogue --check && pnpm test"
   },
   "exports": {
-    "./browser": "./src/browser.mjs",
-    "./http": "./src/http.mjs",
-    "./packages": "./src/packages.mjs",
-    "./dependencies": "./src/dependencies.mjs",
+    "./browser": "./server/browser.mjs",
+    "./http": "./server/http.mjs",
+    "./packages": "./server/packages.mjs",
+    "./dependencies": "./server/dependencies.mjs",
     "./package.json": "./package.json",
     "./toolchain-catalogue.json": "./toolchain-catalogue.json"
   }

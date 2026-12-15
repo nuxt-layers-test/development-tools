@@ -32,6 +32,7 @@ export function verifyPackage(root, inventory) {
   }
   if(inventory!==undefined){
     assert.ok(Array.isArray(inventory)&&inventory.length===1&&inventory[0].name===manifest.name&&Array.isArray(inventory[0].files),'Invalid npm pack JSON for package')
+    if(manifest.version!==undefined)assert.equal(inventory[0].version,manifest.version,'Packed inventory version differs from package')
     const files=new Set(inventory[0].files.map(f=>f.path))
     for(const path of ['package.json','CONTRACT.md',...targets])assert.ok(files.has(path),'Packed package omits '+path)
     assert.ok([...files].some(p=>/^licen[cs]e(?:\..+)?$/i.test(p)),'Packed package omits licence')

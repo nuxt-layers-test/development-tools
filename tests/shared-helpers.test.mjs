@@ -5,11 +5,11 @@ import { once } from 'node:events'
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { withBrowser, withContext, assertNoPageOverflow, assertNoElementOverflow, activateByKeyboard, assertColourMode, assertAccessible } from '../src/browser.mjs'
-import { requestExpected, assertDenied, assertNoDisclosure, assertNoStore } from '../src/http.mjs'
-import { packageTargets, verifyPackage } from '../src/packages.mjs'
-import { dependencyGraph } from '../src/dependencies.mjs'
-import { bundledCatalogue, planSync } from '../src/toolchain.mjs'
+import { withBrowser, withContext, assertNoPageOverflow, assertNoElementOverflow, activateByKeyboard, assertColourMode, assertAccessible } from '../server/browser.mjs'
+import { requestExpected, assertDenied, assertNoDisclosure, assertNoStore } from '../server/http.mjs'
+import { packageTargets, verifyPackage } from '../server/packages.mjs'
+import { dependencyGraph } from '../server/dependencies.mjs'
+import { bundledCatalogue, planSync } from '../server/toolchain.mjs'
 
 test('browser and context cleanup even when consumer assertion fails',async()=>{
   let closed=[]
@@ -57,11 +57,12 @@ test('HTTP checks exercise real local responses, deny redirects, and reject disc
 })
 test('package entry and packed inventory validate explicit exports and reject omissions or escapes',t=>{
   const root=mkdtempSync(join(tmpdir(),'package-check-'));t.after(()=>rmSync(root,{recursive:true,force:true}))
-  const pkg={name:'sample',exports:{'.':{import:'./index.mjs',types:'./index.d.ts'}},bin:{sample:'./index.mjs'}}
+  const pkg={name:'sample',version:'1.0.0',exports:{'.':{import:'./index.mjs',types:'./index.d.ts'}},bin:{sample:'./index.mjs'}}
   for(const [file,value] of Object.entries({'package.json':JSON.stringify(pkg),'index.mjs':'export {}','index.d.ts':'export {}','CONTRACT.md':'# Contract','LICENSE':'MIT'}))writeFileSync(join(root,file),value)
   assert.deepEqual(packageTargets(pkg),['index.mjs','index.d.ts'])
-  const inventory=[{name:'sample',files:['package.json','index.mjs','index.d.ts','CONTRACT.md','LICENSE'].map(path=>({path}))}]
+  const inventory=[{name:'sample',version:'1.0.0',files:['package.json','index.mjs','index.d.ts','CONTRACT.md','LICENSE'].map(path=>({path}))}]
   assert.equal(verifyPackage(root,inventory).status,'pass-packed-inventory')
+  assert.throws(()=>verifyPackage(root,[{...inventory[0],version:'2.0.0'}]),/version differs/)
   inventory[0].files.pop();assert.throws(()=>verifyPackage(root,inventory),/licence/)
   assert.throws(()=>packageTargets({name:'bad',exports:'./../private'}))
   assert.throws(()=>packageTargets({name:'bad',exports:{'./*':'./*.mjs'}}))
