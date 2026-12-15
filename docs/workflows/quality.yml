@@ -1,0 +1,29 @@
+# Template: adopt only where pnpm check covers all applicable quality checks.
+name: Quality
+on:
+  pull_request:
+  push:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Read bootstrap Corepack version
+        run: |
+          node -e 'const v=require("./toolchain.json").corepack; if(typeof v!=="string" || !/^[0-9]+\.[0-9]+\.[0-9]+$/.test(v)) process.exit(1); console.log("COREPACK_VERSION="+v)' >> "$GITHUB_ENV"
+      - name: Verify package manager
+        run: npm exec --yes --package=corepack@$COREPACK_VERSION -- corepack pnpm --version
+      - name: Install dependencies
+        run: npm exec --yes --package=corepack@$COREPACK_VERSION -- corepack pnpm install --frozen-lockfile
+      - name: Run applicable quality checks
+        run: npm exec --yes --package=corepack@$COREPACK_VERSION -- corepack pnpm check
