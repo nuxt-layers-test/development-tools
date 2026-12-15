@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-import { main as architecture } from '../src/architecture.mjs'
-import { synchronise, verifyLocal, catalogueCommand } from '../src/toolchain.mjs'
-import { packageCommand } from '../src/packages.mjs'
-import { dependencyCommand } from '../src/dependencies.mjs'
+import { main as architecture } from '../server/architecture.mjs'
+import { synchronise, verifyLocal, catalogueCommand } from '../server/toolchain.mjs'
+import { packageCommand } from '../server/packages.mjs'
+import { dependencyCommand } from '../server/dependencies.mjs'
 
 const help = [
   'development-tools architecture check|report [manifest] [--json]',

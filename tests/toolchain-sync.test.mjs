@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { planSync } from '../src/toolchain.mjs'
+import { planSync } from '../server/toolchain.mjs'
 
 const revision = 'a'.repeat(40)
 const baseline = {

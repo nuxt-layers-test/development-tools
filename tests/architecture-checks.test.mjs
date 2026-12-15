@@ -4,7 +4,7 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
-import { layout, measure, classifyComposition, formatCompositionSummary, dependencyOnly, main } from '../src/architecture.mjs'
+import { layout, measure, classifyComposition, formatCompositionSummary, dependencyOnly, main } from '../server/architecture.mjs'
 
 test('layout identifies parallel Nuxt sources but permits standalone libraries', () => {
   assert.equal(layout(['nuxt.config.ts', 'src/index.ts']).status, 'review-required')

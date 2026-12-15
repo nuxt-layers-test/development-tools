@@ -4,12 +4,12 @@ Shared development-only verification tooling for Nuxt Layers, owned by nuxt-laye
 
 > AI-driven development follows the [governing development protocol](https://github.com/nuxt-layers/architecture/blob/master/CONTRIBUTING.md).
 
-See [CONTRACT.md](CONTRACT.md) for the supported CLI, manifest, exit codes and limitations.
+See [CONTRACT.md](CONTRACT.md) for the supported CLI, manifest, exit codes and limitations, [shared repository resources](https://github.com/nuxt-layers-test/development-tools/tree/master/docs) for artefact preparation, and [CHANGELOG.md](CHANGELOG.md) for package changes.
 
 ## Development
 
 ```powershell
-fnm use 26.14.0
+fnm use
 pnpm install --frozen-lockfile
 pnpm check
 ```

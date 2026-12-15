@@ -6,7 +6,9 @@ Development-only Node.js CLI. No application capability, Nuxt contribution, pers
 
 After owner acceptance, install as a development dependency:
 
-`pnpm add -D github:nuxt-layers-test/development-tools#master`
+Replace the placeholder with the exact accepted commit SHA:
+
+`pnpm add -D github:nuxt-layers-test/development-tools#<accepted-commit-sha>`
 
 Commit the generated lockfile. During candidate verification only, use the exact proposed commit. Verify the packaged CLI with the selected Node and pnpm; no build or lifecycle installation script is required.
 
@@ -50,6 +52,10 @@ Import only the documented subpaths from @nuxt-layers-test/development-tools:
 - `/packages`: packageTargets(manifest), verifyPackage(root, npmPackInventory?). Checks explicit exports, types, main/module and bin targets inside the package; does not execute consumer code or prove API compatibility.
 - `/dependencies`: dependencyGraph({packages, scopes?, external?}). Supply real package manifests with optional explicit extensionEdges arrays, internal scopes (default @nuxt-layers/) and explicitly reviewed external names. Includes runtime, optional and peer declarations and explicit extension edges, excludes dev dependencies. Missing nodes and cycles fail; no claim of completeness, undeclared-import detection or lockfile graph verification.
 - `/toolchain-catalogue.json`: shared selected development versions. No application-specific version ranges or global lockfile.
+
+## Shared repository resources
+
+The [resource index](https://github.com/nuxt-layers-test/development-tools/tree/master/docs) identifies reusable Git repository configuration and templates. These source resources are not package exports. Select an accepted immutable revision when provisioning; architecture-owned schemas and licence resources remain at their authoritative source.
 
 ## Boundaries
 

@@ -5,11 +5,11 @@ import { once } from 'node:events'
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { withBrowser, withContext, assertNoPageOverflow, assertNoElementOverflow, activateByKeyboard, assertColourMode, assertAccessible } from '../src/browser.mjs'
-import { requestExpected, assertDenied, assertNoDisclosure, assertNoStore } from '../src/http.mjs'
-import { packageTargets, verifyPackage } from '../src/packages.mjs'
-import { dependencyGraph } from '../src/dependencies.mjs'
-import { bundledCatalogue, planSync } from '../src/toolchain.mjs'
+import { withBrowser, withContext, assertNoPageOverflow, assertNoElementOverflow, activateByKeyboard, assertColourMode, assertAccessible } from '../server/browser.mjs'
+import { requestExpected, assertDenied, assertNoDisclosure, assertNoStore } from '../server/http.mjs'
+import { packageTargets, verifyPackage } from '../server/packages.mjs'
+import { dependencyGraph } from '../server/dependencies.mjs'
+import { bundledCatalogue, planSync } from '../server/toolchain.mjs'
 
 test('browser and context cleanup even when consumer assertion fails',async()=>{
   let closed=[]
