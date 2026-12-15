@@ -23,7 +23,7 @@ async function run([area, command, ...args]) {
       const json = args.includes('--json')
       const paths = args.filter(arg => arg !== '--json')
       if (paths.length > 1 || args.filter(arg => arg === '--json').length > 1 || paths.some(arg => arg.startsWith('-'))) throw Error('Invalid architecture arguments')
-      const code = architecture(['layout'])
+      const code = architecture(['layout'], process.cwd(), { silentOnSuccess: true })
       if (code) return code
       return architecture(['composition', paths[0] ?? 'scripts/architecture-composition.json', ...(command === 'report' ? ['--report'] : []), ...(json ? [] : ['--table'])])
     }

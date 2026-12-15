@@ -60,3 +60,11 @@ test('invalid baseline or conflicting framework ownership is rejected', () => {
   assert.throws(() => planSync({ baseline: { ...baseline, node: '27.0.0-rc.1' }, revision, manifest: layer, nodeVersion: '' }))
   assert.throws(() => planSync({ baseline, revision, manifest: { ...layer, dependencies: { nuxt: '4.7.1' } }, nodeVersion: '' }))
 })
+
+test('a snapshot without an explicit profile is repaired', () => {
+  const plan = planSync({ baseline, revision, manifest: layer, nodeVersion: '' })
+  const { profile, ...incomplete } = plan.record
+  const next = planSync({ baseline, revision, manifest: plan.manifest, record: incomplete, nodeVersion: plan.nodeVersion })
+  assert.equal(next.recordChanged, true)
+  assert.equal(next.record.profile, profile)
+})

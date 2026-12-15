@@ -57,11 +57,12 @@ test('HTTP checks exercise real local responses, deny redirects, and reject disc
 })
 test('package entry and packed inventory validate explicit exports and reject omissions or escapes',t=>{
   const root=mkdtempSync(join(tmpdir(),'package-check-'));t.after(()=>rmSync(root,{recursive:true,force:true}))
-  const pkg={name:'sample',exports:{'.':{import:'./index.mjs',types:'./index.d.ts'}},bin:{sample:'./index.mjs'}}
+  const pkg={name:'sample',version:'1.0.0',exports:{'.':{import:'./index.mjs',types:'./index.d.ts'}},bin:{sample:'./index.mjs'}}
   for(const [file,value] of Object.entries({'package.json':JSON.stringify(pkg),'index.mjs':'export {}','index.d.ts':'export {}','CONTRACT.md':'# Contract','LICENSE':'MIT'}))writeFileSync(join(root,file),value)
   assert.deepEqual(packageTargets(pkg),['index.mjs','index.d.ts'])
-  const inventory=[{name:'sample',files:['package.json','index.mjs','index.d.ts','CONTRACT.md','LICENSE'].map(path=>({path}))}]
+  const inventory=[{name:'sample',version:'1.0.0',files:['package.json','index.mjs','index.d.ts','CONTRACT.md','LICENSE'].map(path=>({path}))}]
   assert.equal(verifyPackage(root,inventory).status,'pass-packed-inventory')
+  assert.throws(()=>verifyPackage(root,[{...inventory[0],version:'2.0.0'}]),/version differs/)
   inventory[0].files.pop();assert.throws(()=>verifyPackage(root,inventory),/licence/)
   assert.throws(()=>packageTargets({name:'bad',exports:'./../private'}))
   assert.throws(()=>packageTargets({name:'bad',exports:{'./*':'./*.mjs'}}))

@@ -17,11 +17,12 @@ function inside(root, path, files) {
 export function layout(paths) {
   const nuxt = paths.some(p => /^nuxt\.config\.(ts|js|mjs|mts|cjs|cts)$/.test(p))
   const src = paths.filter(p => p.startsWith('src/'))
-  return { nuxt, parallelSourceFiles: src, status: nuxt && src.length ? 'review-required' : 'pass-structural-only' }
+  return { nuxt, parallelSourceFiles: src, status: src.length ? 'review-required' : 'pass-structural-only' }
 }
 export function measure(entries, read) {
   if (!Array.isArray(entries) || !entries.length) throw Error('Empty composition selection')
   const used = new Map()
+  const counts = new Map()
   for (const entry of entries) {
     const { path, range, match } = entry
     if (range !== undefined && match !== undefined) throw Error('Select range or match, not both')
@@ -37,13 +38,13 @@ export function measure(entries, read) {
     } else numbers = lines.map((_, i) => i + 1)
     const previous = used.get(path) ?? new Set()
     for (const n of numbers) {
-      if (!lines[n - 1].trim()) continue
       if (previous.has(n)) throw Error('Overlapping selections: ' + path + ':' + n)
       previous.add(n)
+      if (lines[n - 1].trim()) counts.set(path, (counts.get(path) ?? 0) + 1)
     }
     used.set(path, previous)
   }
-  const files = [...used].map(([path, numbers]) => ({path, lines: numbers.size}))
+  const files = [...used.keys()].map(path => ({path, lines: counts.get(path) ?? 0}))
   const total = files.reduce((sum, file) => sum + file.lines, 0)
   if (!total) throw Error('No nonblank composition lines selected')
   return {total, files}
@@ -104,7 +105,7 @@ function upgrade(root, baseline, candidate) {
   const passed = files.includes('pnpm-lock.yaml') && !unexpected.length && (!files.includes('package.json') || manifest)
   return {baseline: a, candidate: b, files, unexpected, status: passed ? 'pass-source-diff-only' : 'fail-source-diff', limitations: 'Does not prove resolved provider identity, contract compatibility, migrations or runtime acceptance.'}
 }
-export function main(args, cwd = process.cwd()) {
+export function main(args, cwd = process.cwd(), { silentOnSuccess = false } = {}) {
   const [mode, ...rest] = args
   const root = realpathSync(git(cwd, 'rev-parse', '--show-toplevel').trim())
   const files = tracked(root)
@@ -137,7 +138,7 @@ export function main(args, cwd = process.cwd()) {
         return matches.length ? [{path, matches, nonblank: lines.filter(l => l.trim()).length}] : []
       })
     // Literal matches are discovery hints, not coverage or attribution proof.
-  } else throw Error('Usage: check-architecture.mjs layout | composition <tracked JSON> [--report] [--table] | inventory <literal marker> | upgrade <baseline> <candidate>')
-  console.log(table ? formatCompositionSummary(result) : JSON.stringify({mode, result}, null, 2))
+  } else throw Error('Usage: development-tools architecture layout | composition <tracked JSON> [--report] [--table] | inventory <literal marker> | upgrade <baseline> <candidate>')
+  if (!silentOnSuccess || fail) console.log(table ? formatCompositionSummary(result) : JSON.stringify({mode, result}, null, 2))
   return fail ? 1 : 0
 }

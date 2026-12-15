@@ -114,7 +114,7 @@ export function planSync({ baseline, revision, manifest, record, nodeVersion, pr
     isDeepStrictEqual(record?.[key], value))
   // An unrelated commit on canonical master is not version drift.
   const recordChanged = !validProvenance || !sameSnapshot ||
-    (record?.profile !== undefined && record.profile !== profile)
+    record?.profile !== profile
   if (recordChanged) drift.push('Local toolchain snapshot or provenance needs synchronisation')
   const source = { repository, revision, path: baselinePath }
   const nextRecord = recordChanged
@@ -162,9 +162,8 @@ function installedPackage(requireFrom, name) {
 
 function verifyInstalled(root, plan) {
   assert.equal(process.versions.node, plan.record.node, 'Active Node version')
-  // Direct node invocation need not have pnpm's lifecycle environment.
   const agent = process.env.npm_config_user_agent?.split(' ')[0]
-  if (agent?.startsWith('pnpm/')) assert.equal(agent, 'pnpm/' + plan.record.pnpm, 'Active pnpm version')
+  assert.equal(agent, 'pnpm/' + plan.record.pnpm, 'Run using the baseline pnpm version')
   const localRequire = createRequire(join(root, 'package.json'))
   for (const [name, version] of Object.entries({ ...plan.record.dependencies, ...plan.record.devDependencies })) {
     assert.equal(installedPackage(localRequire, name).manifest.version, version, name + ' installed version')
@@ -188,8 +187,11 @@ export async function synchronise(args) {
   let profile
   let apply = false
   let installed = false
+  const seen = new Set()
   for (let index = 0; index < args.length; index++) {
     const arg = args[index]
+    assert.ok(!seen.has(arg), 'Repeated option: ' + arg)
+    seen.add(arg)
     if (arg === '--check') continue
     if (arg === '--apply') { apply = true; continue }
     if (arg === '--installed') { installed = true; continue }
@@ -202,6 +204,7 @@ export async function synchronise(args) {
     }
     throw new Error('Unknown option: ' + arg)
   }
+  assert.ok(!(apply && seen.has('--check')), 'Choose --check or --apply, not both')
   assert.ok(!(apply && installed), 'Install and verify separately after applying declarations')
   const manifestPath = join(root, 'package.json')
   const manifest = readJson(manifestPath)
@@ -277,7 +280,6 @@ export function verifyLocal(args, cwd = process.cwd()) {
   for (const name of [...coreDev, 'tsx', 'playwright', '@playwright/test']) {
     if (manifest.devDependencies?.[name] !== undefined) assert.ok(Object.hasOwn(record.devDependencies, name), 'Unrecorded development tool: ' + name)
   }
-  assert.equal(process.env.npm_config_user_agent?.split(' ')[0], 'pnpm/' + record.pnpm, 'Run using the baseline pnpm version')
   if (useCatalogue) {
     const baseline = bundledCatalogue()
     const plan = planSync({baseline, revision:'0'.repeat(40), manifest, record, nodeVersion:record.node, profile, legacy:paths[0].endsWith('toolchain-baseline.json')})

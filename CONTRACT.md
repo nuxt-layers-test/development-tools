@@ -16,8 +16,8 @@ Commit the generated lockfile. During candidate verification only, use the exact
 
 | Command (prefix development-tools) | Behaviour |
 |---|---|
-| architecture layout | Inspect tracked paths in the current Git repository for parallel Nuxt src/ trees; nonzero for review required. |
-| architecture check [manifest] [--json] | Layout then strict composition; default scripts/architecture-composition.json; table by default. |
+| architecture layout | Inspect tracked paths in a participating software repository for prohibited root src/ trees, including headless packages; nonzero for review required. Does not prove directory placement completeness. |
+| architecture check [manifest] [--json] | Layout then strict composition; default scripts/architecture-composition.json; table by default, single JSON result with --json. |
 | architecture report [manifest] [--json] | Layout then reporting-only composition; layout and malformed input still fail. |
 | architecture composition manifest [--report] [--table] | Detailed JSON by default; table optionally; strict nonzero for incomplete or over-ceiling selection. |
 | architecture inventory marker | Literal discovery in tracked source paths, not proof of ownership. |
@@ -35,7 +35,7 @@ The ceiling is 50 for applicable compositions under ADR-0012. A complete selecti
 
 Upgrade checks compare committed trees only; run on an isolated consumer dependency update with lockfile regeneration. No proof of resolved provider identity, public compatibility, security, migration or runtime behaviour. Perform independent acceptance separately.
 
-Toolchain sync obtains toolchain-catalogue.json from accepted Development Tools master at an immutable Git revision (40 or 64 hexadecimal characters). The packaged catalogue is also available offline; `toolchain verify --catalogue` checks applicable local installed versions against that packaged version selection, not latest master. Existing consumer snapshots migrate provenance when sync is explicitly applied. The source repository itself is maintained directly and may not synchronise from itself. Supported profiles: nuxt-host, nuxt-layer-development, typescript. Apply only with explicit authorisation; never installs, regenerates lockfiles, commits, pushes or merges. Local verification supports existing complete applicable toolchain.json or toolchain-baseline.json records; incomplete records fail. Corepack CLI version is verified separately. Network failure or invalid baseline fails closed.
+Toolchain sync obtains toolchain-catalogue.json from accepted Development Tools master at an immutable Git revision (40 or 64 hexadecimal characters). The packaged catalogue is also available offline; `toolchain verify --catalogue` checks applicable local installed versions against that packaged version selection, not latest master. Existing consumer snapshots migrate provenance when sync is explicitly applied. The source repository itself is maintained directly and may not synchronise from itself. Conflicting or repeated options are rejected before network access. The --installed option requires the baseline pnpm lifecycle environment. Supported profiles: nuxt-host, nuxt-layer-development, typescript. Apply only with explicit authorisation; never installs, regenerates lockfiles, commits, pushes or merges. Local verification supports existing complete applicable toolchain.json or toolchain-baseline.json records; incomplete records fail. Corepack CLI version is verified separately. Network failure or invalid baseline fails closed.
 
 | Additional command | Behaviour |
 |---|---|

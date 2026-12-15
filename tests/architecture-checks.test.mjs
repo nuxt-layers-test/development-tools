@@ -6,9 +6,10 @@ import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { layout, measure, classifyComposition, formatCompositionSummary, dependencyOnly, main } from '../server/architecture.mjs'
 
-test('layout identifies parallel Nuxt sources but permits standalone libraries', () => {
+test('layout identifies prohibited src trees, including standalone libraries', () => {
   assert.equal(layout(['nuxt.config.ts', 'src/index.ts']).status, 'review-required')
-  assert.equal(layout(['src/index.ts']).status, 'pass-structural-only')
+  assert.equal(layout(['src/index.ts']).status, 'review-required')
+  assert.equal(layout(['shared/index.ts']).status, 'pass-structural-only')
   assert.equal(layout(['nuxt.config.ts', 'server/services/index.ts']).status, 'pass-structural-only')
 })
 test('composition counts nonblank physical lines and rejects ambiguous/overlapping selection', () => {
@@ -16,6 +17,7 @@ test('composition counts nonblank physical lines and rejects ambiguous/overlappi
   assert.deepEqual(measure([{path:'a',range:[1,2]},{path:'a',match:'third'}],read), {total:2,files:[{path:'a',lines:2}]})
   assert.throws(() => measure([{path:'a',range:[0,2]}],read))
   assert.throws(() => measure([{path:'a'},{path:'a',match:'third'}],read))
+  assert.throws(() => measure([{path:'a',range:[1,2]},{path:'a',range:[2,3]}],read))
   assert.throws(() => measure([{path:'a',match:'missing'}],read))
   assert.throws(() => measure([{path:'a',match:'i'}],read))
   assert.throws(() => measure([],read))
