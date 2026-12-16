@@ -32,6 +32,10 @@ Select an accepted immutable revision, copy applicable files locally and record 
 
 Generate the applicable consumer toolchain.json (or supported existing legacy record), manifest values and Node pin using the [public toolchain sync command](../CONTRACT.md#commands). The root toolchain.json is Development Tools' actual local declaration, not a consumer template. Do not copy it or the whole catalogue into a consumer. Keep lockfiles genuinely generated and local; the reference application verifies framework compatibility. The .npmrc baseline does not replace approved pnpm workspace settings, dependency build allowlists, supply-chain controls or framework resolution constraints.
 
+### Before a package manifest exists
+
+Toolchain sync updates manifest-backed declarations. A repository preparing its public contract before implementation may have no package.json. Record toolchain.json from the catalogue at a selected immutable revision for the intended profile, with only the profile's core development dependencies, and record the source revision. Do not add package.json, lockfiles or tools only to run sync. Run sync with explicit authorisation when the package manifest is first created; the sync result then supersedes the hand-recorded file.
+
 Use the [architecture schema guidance](https://github.com/nuxt-layers/architecture/blob/master/schemas/README.md) for declaration applicability and validation. Record the selected architecture revision; do not maintain a second schema registry or invent unsupported schemas. The target owns its CONTRACT.md, README.md, CHANGELOG.md, RESOURCES.md and applicable capability/infrastructure declarations. Do not represent target functionality as implemented or released.
 
 ## Safety and verification
