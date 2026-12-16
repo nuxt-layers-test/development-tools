@@ -13,7 +13,7 @@
     "typescript": "6.0.3",
     "vue-tsc": "3.3.14",
     "tsx": "4.23.15",
-    "playwright": "1.65.2"
+    "playwright": "1.66.0"
   },
   "frameworkManaged": {
     "nitropack": "2.14.0",
