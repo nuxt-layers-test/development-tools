@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Shared `CONTRIBUTING.md` and `AGENTS.md` templates refer to external documents through `RESOURCES.md` entries (ADR-0010); add a `CLAUDE.md` template that imports `AGENTS.md`; classify shared resources by scope and define local additions, provenance and updating.
+- Catalogue expects Playwright 1.66.0, the latest stable release.
+- Catalogue expects Vite 8.4.4, the version Nuxt 4.7.1 now resolves (`@nuxt/vite-builder` requires `^8.4.0`).
 - Document recording toolchain.json before a package manifest exists, for repositories preparing a public contract ahead of implementation.
 - Consolidate common repository resources and remove redundant schema, licence and toolchain templates.
 - Align Node-only source placement with ADR-0009 while preserving public package import subpaths.
