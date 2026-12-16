@@ -6,18 +6,27 @@ These resources prepare Nuxt Layers artefact repositories. The [governing archit
 
 Select an accepted immutable revision, copy applicable files locally and record the source revision and justified exceptions in a focused consumer PR. Review existing files before replacement; preserve local requirements and security controls. Never automatically overwrite local changes. Where a shared file is also operational in Development Tools, its root file is the common source, not a separate template.
 
-| Source | Consumer destination | Applicability |
-|---|---|---|
-| [CONTRIBUTING.md](CONTRIBUTING.md) | CONTRIBUTING.md | Participating repositories |
-| [AGENTS.template.md](AGENTS.template.md) | AGENTS.md | Common instructions with necessary owner-specific additions |
-| [.gitignore](../.gitignore) | .gitignore | Common exclusions; add only genuinely disposable outputs |
-| [.node-version](../.node-version) | .node-version | Node-based development; also maintained by toolchain sync |
-| [.npmrc](../.npmrc) | .npmrc | Applicable Node package repositories; preserve approved supply-chain controls |
-| [.editorconfig](../.editorconfig) | .editorconfig | Text source baseline; preserve format-sensitive exceptions |
-| [.gitattributes](../.gitattributes) | .gitattributes | Git text normalisation; review existing binary and line-ending requirements |
-| [Architecture licence](https://github.com/nuxt-layers/architecture/blob/master/LICENSE) | LICENSE | Only where that licence and copyright notice apply |
-| [Quality workflow template](workflows/quality.yml) | .github/workflows/quality.yml | Only when the check script covers every applicable check |
-| [Canonical architecture schemas](https://github.com/nuxt-layers/architecture/tree/master/schemas) | No automatic copy | Validate against the selected accepted architecture revision |
+| Source | Consumer destination | Scope | Applicability |
+|---|---|---|---|
+| [CONTRIBUTING.md](CONTRIBUTING.md) | CONTRIBUTING.md | Universal | Participating repositories |
+| [AGENTS.template.md](AGENTS.template.md) | AGENTS.md | Universal | Common instructions with necessary owner-specific additions |
+| [CLAUDE.template.md](CLAUDE.template.md) | CLAUDE.md | Universal | Repositories worked on with Claude Code, which reads only `CLAUDE.md`; it imports `AGENTS.md` and holds nothing else |
+| [.gitignore](../.gitignore) | .gitignore | Universal | Common exclusions; add only genuinely disposable outputs |
+| [.editorconfig](../.editorconfig) | .editorconfig | Universal | Text source baseline; preserve format-sensitive exceptions |
+| [.gitattributes](../.gitattributes) | .gitattributes | Universal | Git text normalisation; review existing binary and line-ending requirements |
+| [.node-version](../.node-version) | .node-version | Node-based artefacts | Node-based development; maintained by toolchain sync |
+| [.npmrc](../.npmrc) | .npmrc | Node-based artefacts | Applicable Node package repositories; preserve approved supply-chain controls |
+| [Quality workflow template](workflows/quality.yml) | .github/workflows/quality.yml | Node-based artefacts | Only when the check script covers every applicable check |
+| [Architecture licence](https://github.com/nuxt-layers/architecture/blob/master/LICENSE) | LICENSE | Repository-specific | Only where that licence and copyright notice apply |
+| [Canonical architecture schemas](https://github.com/nuxt-layers/architecture/tree/master/schemas) | No automatic copy | Repository-specific | Validate against the selected accepted architecture revision |
+
+**Scopes.** *Universal* files apply to every participating repository unchanged. *Node-based artefact* files apply to repositories with a Node.js toolchain. *Repository-specific* resources are selected per repository and never copied blindly.
+
+**Local additions.** Keep the shared text first and unchanged. Add genuine local requirements only after it, under a clearly headed final section: `## Repository-specific requirements` in Markdown, a `# Repository-specific ...` comment block in `.gitignore`. Anything above that heading must equal the source revision.
+
+**Provenance.** Record the source as a *Shared repository resources* row in the consumer's `RESOURCES.md`, with the full Development Tools commit. Shared Markdown templates refer to external documents only through `RESOURCES.md` entries (ADR-0010), so consumers need the *Architecture instructions*, *Development protocol* and applicable decision rows there.
+
+**Updating.** To check drift, fetch the recorded revision and the new accepted revision and compare the shared part of each local file with both. Update only the shared part, in one focused consumer PR that also updates the `RESOURCES.md` row. Toolchain files are updated with `toolchain sync`, not by copying.
 
 ## Toolchain and declarations
 
