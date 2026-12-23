@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Give the `CLAUDE.md` template a level-one heading, so that repositories whose documentation check requires one accept it.
 - Provision shared resources from the latest accepted revision; the resources template and provisioning guide no longer pin revisions.
 - Document commands to provision shared files at a recorded revision and check local copies for drift.
 - Add a `RESOURCES.md` starting template with the governing and shared-resource entries that shared files rely on.

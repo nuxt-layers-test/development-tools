@@ -10,7 +10,7 @@ Copy applicable files from the latest accepted revision and record justified exc
 |---|---|---|---|
 | [CONTRIBUTING.md](CONTRIBUTING.md) | CONTRIBUTING.md | Universal | Participating repositories |
 | [AGENTS.template.md](AGENTS.template.md) | AGENTS.md | Universal | Common instructions with necessary owner-specific additions |
-| [CLAUDE.template.md](CLAUDE.template.md) | CLAUDE.md | Universal | Repositories worked on with Claude Code, which reads only `CLAUDE.md`; it imports `AGENTS.md` and holds nothing else |
+| [CLAUDE.template.md](CLAUDE.template.md) | CLAUDE.md | Universal | Repositories worked on with Claude Code, which reads only `CLAUDE.md`; it holds a heading and imports `AGENTS.md`, nothing else |
 | [RESOURCES.template.md](RESOURCES.template.md) | RESOURCES.md | Universal | Starting point only: add the owner's entries. It is not kept equal to the source |
 | [.gitignore](../.gitignore) | .gitignore | Universal | Common exclusions; add only genuinely disposable outputs |
 | [.editorconfig](../.editorconfig) | .editorconfig | Universal | Text source baseline; preserve format-sensitive exceptions |
