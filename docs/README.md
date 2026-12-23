@@ -9,6 +9,7 @@ Copy applicable files from the latest accepted revision and record justified exc
 | Source | Consumer destination | Scope | Applicability |
 |---|---|---|---|
 | [CONTRIBUTING.md](CONTRIBUTING.md) | CONTRIBUTING.md | Universal | Participating repositories |
+| [SECURITY.md](SECURITY.md) | SECURITY.md | Universal | Repositories with GitHub private vulnerability reporting enabled |
 | [AGENTS.template.md](AGENTS.template.md) | AGENTS.md | Universal | Common instructions with necessary owner-specific additions |
 | [CLAUDE.template.md](CLAUDE.template.md) | CLAUDE.md | Universal | Repositories worked on with Claude Code, which reads only `CLAUDE.md`; it holds a heading and imports `AGENTS.md`, nothing else |
 | [RESOURCES.template.md](RESOURCES.template.md) | RESOURCES.md | Universal | Starting point only: add the owner's entries. It is not kept equal to the source |
