@@ -55,7 +55,7 @@ Import only the documented subpaths from @nuxt-layers-test/development-tools:
 
 ## Shared repository resources
 
-The [resource index](https://github.com/nuxt-layers-test/development-tools/tree/master/docs) identifies reusable Git repository configuration and templates. These source resources are not package exports. Select an accepted immutable revision when provisioning; architecture-owned schemas and licence resources remain at their authoritative source.
+The [resource index](https://github.com/nuxt-layers-test/development-tools/tree/master/docs) identifies reusable Git repository configuration and templates. These source resources are not package exports. Provision from the latest accepted revision without pinning it; architecture-owned schemas and licence resources remain at their authoritative source.
 
 ## Boundaries
 
