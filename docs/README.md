@@ -29,6 +29,22 @@ Select an accepted immutable revision, copy applicable files locally and record 
 
 **Updating.** To check drift, fetch the recorded revision and the new accepted revision and compare the shared part of each local file with both. Update only the shared part, in one focused consumer PR that also updates the `RESOURCES.md` row. Toolchain files are updated with `toolchain sync`, not by copying.
 
+### Reproducible commands
+
+Run from a consumer checkout, with `DT` set to a Development Tools checkout that holds the accepted revision and `REV` to its full commit. Provision a file that the consumer does not yet have:
+
+```bash
+git -C "$DT" show "$REV:docs/CONTRIBUTING.md" > CONTRIBUTING.md
+```
+
+Check a local file for drift against its recorded revision. For a file with local additions, only lines after the shared part should appear:
+
+```bash
+git -C "$DT" show "$REV:docs/AGENTS.template.md" | diff - AGENTS.md
+```
+
+Use the *Source* column above for the path, for example `$REV:.gitignore`. Review any existing destination before writing over it.
+
 ## Toolchain and declarations
 
 Generate the applicable consumer toolchain.json (or supported existing legacy record), manifest values and Node pin using the [public toolchain sync command](../CONTRACT.md#commands). The root toolchain.json is Development Tools' actual local declaration, not a consumer template. Do not copy it or the whole catalogue into a consumer. Keep lockfiles genuinely generated and local; the reference application verifies framework compatibility. The .npmrc baseline does not replace approved pnpm workspace settings, dependency build allowlists, supply-chain controls or framework resolution constraints.
