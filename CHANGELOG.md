@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Give the `CLAUDE.md` template a level-one heading, so that repositories whose documentation check requires one accept it.
 - Document commands to provision shared files at a recorded revision and check local copies for drift.
 - Add a `RESOURCES.md` starting template with the governing and shared-resource entries that shared files rely on.
 - Shared `CONTRIBUTING.md` and `AGENTS.md` templates refer to external documents through `RESOURCES.md` entries (ADR-0010); add a `CLAUDE.md` template that imports `AGENTS.md`; classify shared resources by scope and define local additions, provenance and updating.
